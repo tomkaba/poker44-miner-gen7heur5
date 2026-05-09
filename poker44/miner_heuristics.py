@@ -1703,66 +1703,6 @@ def score_chunk_gen7heur5(chunk: List[dict]) -> Tuple[float, str]:
     return score, route.replace("gen7heur1", "gen7heur5")
 
 
-def score_chunks_gen7heur2(chunks: List[List[dict]]) -> Tuple[List[float], List[str], Dict[str, int]]:
-    """Score chunks with gen7heur1 and rebalance near-threshold cases to 50/50."""
-    if not chunks:
-        return [], [], {
-            "n_chunks": 0,
-            "target_bots": 0,
-            "initial_bots": 0,
-            "initial_humans": 0,
-            "flips": 0,
-            "final_bots": 0,
-            "final_humans": 0,
-        }
-
-    threshold = 0.5
-    eps = 1e-6
-
-    scores: List[float] = []
-    routes: List[str] = []
-    for chunk in chunks:
-        score, _ = score_chunk_gen7heur1(chunk)
-        scores.append(float(score))
-        routes.append("gen7heur2")
-
-    n = len(scores)
-    initial_bot_indices = [idx for idx, s in enumerate(scores) if s >= threshold]
-    initial_human_indices = [idx for idx, s in enumerate(scores) if s < threshold]
-    initial_bots = len(initial_bot_indices)
-    initial_humans = len(initial_human_indices)
-
-    target_bots = n // 2
-
-    flips = 0
-    if initial_bots > target_bots:
-        need = initial_bots - target_bots
-        candidates = sorted(initial_bot_indices, key=lambda idx: (scores[idx] - threshold, idx))
-        for idx in candidates[:need]:
-            scores[idx] = round(threshold - eps, 6)
-            routes[idx] = "gen7heur2_rebalance"
-            flips += 1
-    elif initial_bots < target_bots:
-        need = target_bots - initial_bots
-        candidates = sorted(initial_human_indices, key=lambda idx: (threshold - scores[idx], idx))
-        for idx in candidates[:need]:
-            scores[idx] = round(threshold + eps, 6)
-            routes[idx] = "gen7heur2_rebalance"
-            flips += 1
-
-    final_bots = sum(1 for s in scores if s >= threshold)
-    final_humans = n - final_bots
-    stats = {
-        "n_chunks": n,
-        "target_bots": target_bots,
-        "initial_bots": initial_bots,
-        "initial_humans": initial_humans,
-        "flips": flips,
-        "final_bots": final_bots,
-        "final_humans": final_humans,
-    }
-    return scores, routes, stats
-
 
 
 def get_chunk_scorer_startup_check(scorer: str) -> Dict[str, object]:
