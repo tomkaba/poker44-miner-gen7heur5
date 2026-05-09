@@ -6,7 +6,7 @@
   "framework": "python-heuristic",
   "license": "MIT",
   "repo_url": "https://github.com/tomkaba/poker44-miner-gen7heur5",
-  "repo_commit": "b74a9c7",
+  "repo_commit": "9623da4",
   "inference_mode": "remote",
   "training_data_statement": "Trained on public benchmark snapshots; no validator-private data used.",
   "data_attestation": "This miner does not train on validator-private human data.",
